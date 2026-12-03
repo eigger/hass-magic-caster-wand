@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from ..common_ble.common import BLEData, build_macro, build_set_led_macro
 from ..common_ble.macros import LedGroup, Macro
 from ..common_ble.session_diagnostics import BLESessionDiagnostics
-from .mcw import McwClient
+from .mcw import McwClient, get_spell_macro
 from .remote_tensor_spell_detector import RemoteTensorSpellDetector
 from .spell_tracker import SpellTracker
 
@@ -184,7 +184,7 @@ class McwDevice:
             _LOGGER.debug("Server-side spell detected: %s", spell_name)
             self._coordinator_spell.async_set_updated_data(spell_name)
             self._schedule_spell_reset()
-            await self.buzz(100)
+            await self.sendMacro(spell_name)
 
     async def _turn_on_casting_led(self) -> None:
         """Turn on the casting LED with configured color."""
@@ -521,6 +521,12 @@ class McwDevice:
             lambda: self._mcw.send_macro(macro),
             connected=self.is_connected() and self._mcw is not None,
         )
+
+    async def sendMacro(self, spell_name: str) -> None:
+        """Send spell macro to wand."""
+        if self.is_connected() and self._mcw:
+            macro = get_spell_macro(spell_name)
+            await self._mcw.send_macro(macro)
 
     async def send_macro_parse(self, commands: list) -> None:
         """Convert service commands into a Macro and send it."""
