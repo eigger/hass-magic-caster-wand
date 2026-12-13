@@ -29,10 +29,12 @@
         "description": "Skonfiguruj adres URL serwera TFLite do wykrywania zaklęć oraz limit czasu zaklęcia.",
         "data": {
           "tflite_url": "Adres URL serwera TFLite",
-          "spell_timeout": "Limit czasu zaklęcia (sekundy)"
+          "spell_timeout": "Limit czasu zaklęcia (sekundy)",
+          "motion_events": "Publikuj zdarzenia ruchu"
         },
         "data_description": {
-          "spell_timeout": "Czas w sekundach, po którym wykryte zaklęcie wraca do stanu oczekiwania. Ustaw 0, aby wyłączyć limit czasu."
+          "spell_timeout": "Czas w sekundach, po którym wykryte zaklęcie wraca do stanu oczekiwania. Ustaw 0, aby wyłączyć limit czasu.",
+          "motion_events": "Gdy śledzenie zaklęć jest włączone, wysyła zdarzenia magic_caster_wand_motion z nachyleniem różdżki (do 30 na sekundę) na potrzeby dashboardów i gier. Rozważ wykluczenie tego typu zdarzeń z recordera."
         }
       }
     }

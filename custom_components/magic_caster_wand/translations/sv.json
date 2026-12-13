@@ -29,10 +29,12 @@
         "description": "Konfigurera URL för TFLite-servern för trollformelsigenkänning samt timeout för trollformler.",
         "data": {
           "tflite_url": "URL för TFLite-server",
-          "spell_timeout": "Timeout för trollformel (sekunder)"
+          "spell_timeout": "Timeout för trollformel (sekunder)",
+          "motion_events": "Publicera rörelsehändelser"
         },
         "data_description": {
-          "spell_timeout": "Tid i sekunder innan en identifierad trollformel återställs till väntande. Ange 0 för att inaktivera timeout."
+          "spell_timeout": "Tid i sekunder innan en identifierad trollformel återställs till väntande. Ange 0 för att inaktivera timeout.",
+          "motion_events": "Medan trollformelsspårning är på skickas magic_caster_wand_motion-händelser med trollstavens lutning (upp till 30 per sekund), för instrumentpaneler och spel. Överväg att utesluta den här händelsetypen från recorder."
         }
       }
     }

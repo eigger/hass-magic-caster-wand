@@ -29,10 +29,12 @@
         "description": "設定用於咒語偵測的 TFLite 伺服器 URL 與咒語逾時時間。",
         "data": {
           "tflite_url": "TFLite 伺服器 URL",
-          "spell_timeout": "咒語逾時（秒）"
+          "spell_timeout": "咒語逾時（秒）",
+          "motion_events": "發佈動作事件"
         },
         "data_description": {
-          "spell_timeout": "偵測到咒語後重設為等待中的時間（秒）。設為 0 可停用逾時。"
+          "spell_timeout": "偵測到咒語後重設為等待中的時間（秒）。設為 0 可停用逾時。",
+          "motion_events": "開啟咒語追蹤時，觸發包含魔杖傾斜角度的 magic_caster_wand_motion 事件（最多每秒 30 次），適用於儀表板與遊戲。建議將此事件類型從 recorder 中排除。"
         }
       }
     }
