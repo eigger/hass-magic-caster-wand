@@ -7,6 +7,12 @@ CONF_TFLITE_URL = "tflite_url"
 DEFAULT_TFLITE_URL = "http://b5e3f765-tflite-server:8000"
 CONF_SPELL_TIMEOUT = "spell_timeout"
 DEFAULT_SPELL_TIMEOUT = 0
+CONF_MOTION_EVENTS = "motion_events"
+DEFAULT_MOTION_EVENTS = False
+
+# Fired with the wand's tilt while Spell Tracking streams IMU data (opt-in).
+EVENT_MOTION = f"{DOMAIN}_motion"
+MOTION_EVENT_MAX_RATE_HZ = 30.0
 
 # Casting LED color options (name -> RGB tuple)
 CASTING_LED_COLORS = {

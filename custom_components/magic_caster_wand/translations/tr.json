@@ -29,10 +29,12 @@
         "description": "Büyü algılama için TFLite sunucu URL'sini ve büyü zaman aşımını yapılandırın.",
         "data": {
           "tflite_url": "TFLite Sunucu URL'si",
-          "spell_timeout": "Büyü Zaman Aşımı (saniye)"
+          "spell_timeout": "Büyü Zaman Aşımı (saniye)",
+          "motion_events": "Hareket olaylarını yayınla"
         },
         "data_description": {
-          "spell_timeout": "Algılanan bir büyünün beklemeye sıfırlanmasına kadar geçen süre (saniye). Zaman aşımını devre dışı bırakmak için 0 girin."
+          "spell_timeout": "Algılanan bir büyünün beklemeye sıfırlanmasına kadar geçen süre (saniye). Zaman aşımını devre dışı bırakmak için 0 girin.",
+          "motion_events": "Büyü Takibi açıkken, asanın eğimini içeren magic_caster_wand_motion olaylarını (saniyede en fazla 30) panolar ve oyunlar için tetikler. Bu olay türünü kayıt cihazından (recorder) hariç tutmayı düşünün."
         }
       }
     }

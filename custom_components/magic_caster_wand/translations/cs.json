@@ -29,10 +29,12 @@
         "description": "Nastavte URL serveru TFLite pro rozpoznávání kouzel a časový limit kouzla.",
         "data": {
           "tflite_url": "URL serveru TFLite",
-          "spell_timeout": "Časový limit kouzla (sekundy)"
+          "spell_timeout": "Časový limit kouzla (sekundy)",
+          "motion_events": "Publikovat události pohybu"
         },
         "data_description": {
-          "spell_timeout": "Doba v sekundách, po které se rozpoznané kouzlo vrátí do stavu čekání. Hodnotou 0 časový limit zakážete."
+          "spell_timeout": "Doba v sekundách, po které se rozpoznané kouzlo vrátí do stavu čekání. Hodnotou 0 časový limit zakážete.",
+          "motion_events": "Když je zapnuto sledování kouzel, vysílá události magic_caster_wand_motion s náklonem hůlky (až 30 za sekundu) pro dashboardy a hry. Zvažte vyloučení tohoto typu události z recorderu."
         }
       }
     }

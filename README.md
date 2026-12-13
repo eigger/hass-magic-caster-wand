@@ -146,6 +146,10 @@ The box has only the `TIP` LED group and ignores vibration macro commands. See [
 
 [Server screenshots and the original Spell Canvas walkthrough](docs/user-guide.md#spell-canvas) remain available. Built-in wand spell automations remain the starting point when you do not have the external model.
 
+## Use the wand's tilt
+
+Enable **Publish motion events** in the integration options to receive `magic_caster_wand_motion` events with the wand's `pitch` and `roll` while Spell Tracking is on, for tilt-controlled dashboards or games. See [motion events](docs/setup.md#motion-events) for the fields.
+
 ## Connection help and documentation
 
 Bluetooth discovery, connection and successful command execution are separate stages. If the wand disconnects, wake it and turn **Connect** on again; check proxy slots, distance and other connected apps. Hardware and firmware combinations vary; see [troubleshooting and diagnostic entities](docs/troubleshooting.md).
