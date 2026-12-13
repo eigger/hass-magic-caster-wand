@@ -29,10 +29,12 @@
         "description": "Configureer de TFLite-server-URL voor spreukdetectie en de spreuktime-out.",
         "data": {
           "tflite_url": "TFLite-server-URL",
-          "spell_timeout": "Spreuktime-out (seconden)"
+          "spell_timeout": "Spreuktime-out (seconden)",
+          "motion_events": "Bewegingsgebeurtenissen publiceren"
         },
         "data_description": {
-          "spell_timeout": "Tijd in seconden voordat een gedetecteerde spreuk terugkeert naar wachten. Stel in op 0 om de time-out uit te schakelen."
+          "spell_timeout": "Tijd in seconden voordat een gedetecteerde spreuk terugkeert naar wachten. Stel in op 0 om de time-out uit te schakelen.",
+          "motion_events": "Zolang spreukvolging aan staat, worden magic_caster_wand_motion-gebeurtenissen met de kanteling van de toverstaf verzonden (tot 30 per seconde), voor dashboards en games. Overweeg dit gebeurtenistype uit te sluiten van de recorder."
         }
       }
     }

@@ -29,10 +29,12 @@
         "description": "Configurez l’URL du serveur TFLite et le délai de détection des sorts.",
         "data": {
           "tflite_url": "URL du serveur TFLite",
-          "spell_timeout": "Délai du sort (secondes)"
+          "spell_timeout": "Délai du sort (secondes)",
+          "motion_events": "Publier les événements de mouvement"
         },
         "data_description": {
-          "spell_timeout": "Délai avant le retour d’un sort détecté à l’état d’attente. 0 désactive le délai."
+          "spell_timeout": "Délai avant le retour d’un sort détecté à l’état d’attente. 0 désactive le délai.",
+          "motion_events": "Tant que le suivi des sorts est activé, déclenche des événements magic_caster_wand_motion avec l’inclinaison de la baguette (jusqu’à 30 par seconde), pour les tableaux de bord et les jeux. Pensez à exclure ce type d’événement du recorder."
         }
       }
     }

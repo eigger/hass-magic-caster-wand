@@ -29,10 +29,12 @@
         "description": "Konfigurer URL til TFLite-serveren til besværgelsesgenkendelse og timeout for besværgelser.",
         "data": {
           "tflite_url": "URL til TFLite-server",
-          "spell_timeout": "Timeout for besværgelse (sekunder)"
+          "spell_timeout": "Timeout for besværgelse (sekunder)",
+          "motion_events": "Udgiv bevægelseshændelser"
         },
         "data_description": {
-          "spell_timeout": "Tid i sekunder, før en registreret besværgelse nulstilles til afventer. Angiv 0 for at deaktivere timeout."
+          "spell_timeout": "Tid i sekunder, før en registreret besværgelse nulstilles til afventer. Angiv 0 for at deaktivere timeout.",
+          "motion_events": "Mens besværgelsessporing er slået til, sendes magic_caster_wand_motion-hændelser med tryllestavens hældning (op til 30 i sekundet) til dashboards og spil. Overvej at udelukke denne hændelsestype fra recorderen."
         }
       }
     }

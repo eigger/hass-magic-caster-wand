@@ -172,6 +172,10 @@ actions:
 mode: single
 ```
 
+## 지팡이 기울기 사용하기
+
+통합 옵션에서 **Publish motion events**를 켜면 Spell Tracking 중에 지팡이의 `pitch`와 `roll`이 담긴 `magic_caster_wand_motion` 이벤트를 받을 수 있어, 기울기로 조작하는 대시보드나 게임에 쓸 수 있습니다. 필드는 [모션 이벤트(영어)](docs/setup.md#motion-events)를 참고하세요.
+
 ## 연결 도움말과 문서
 
 Bluetooth 발견, 연결, 명령 실행 성공은 각각 다른 단계입니다. 연결이 끊기면 지팡이를 깨우고 **Connect**를 다시 켜세요. 프록시 연결 슬롯·거리·다른 앱의 연결도 확인합니다. 기기·펌웨어 조합에 따라 동작이 다를 수 있습니다. [문제 해결 및 진단 엔티티](docs/troubleshooting.ko.md)를 참고하세요.

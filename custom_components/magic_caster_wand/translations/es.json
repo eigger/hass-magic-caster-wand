@@ -29,10 +29,12 @@
         "description": "Configura la URL del servidor TFLite para detectar hechizos y el tiempo de espera.",
         "data": {
           "tflite_url": "URL del servidor TFLite",
-          "spell_timeout": "Tiempo de espera del hechizo (segundos)"
+          "spell_timeout": "Tiempo de espera del hechizo (segundos)",
+          "motion_events": "Publicar eventos de movimiento"
         },
         "data_description": {
-          "spell_timeout": "Segundos antes de que un hechizo detectado vuelva al estado de espera. Usa 0 para desactivar el límite."
+          "spell_timeout": "Segundos antes de que un hechizo detectado vuelva al estado de espera. Usa 0 para desactivar el límite.",
+          "motion_events": "Mientras el seguimiento de hechizos esté activado, lanza eventos magic_caster_wand_motion con la inclinación de la varita (hasta 30 por segundo), para paneles y juegos. Considera excluir este tipo de evento del recorder."
         }
       }
     }

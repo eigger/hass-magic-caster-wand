@@ -29,10 +29,12 @@
         "description": "Configure o URL do servidor TFLite para a deteção de feitiços e o tempo limite do feitiço.",
         "data": {
           "tflite_url": "URL do servidor TFLite",
-          "spell_timeout": "Tempo limite do feitiço (segundos)"
+          "spell_timeout": "Tempo limite do feitiço (segundos)",
+          "motion_events": "Publicar eventos de movimento"
         },
         "data_description": {
-          "spell_timeout": "Tempo, em segundos, até um feitiço detetado voltar ao estado de espera. Defina 0 para desativar o tempo limite."
+          "spell_timeout": "Tempo, em segundos, até um feitiço detetado voltar ao estado de espera. Defina 0 para desativar o tempo limite.",
+          "motion_events": "Enquanto o rastreio de feitiços estiver ativado, dispara eventos magic_caster_wand_motion com a inclinação da varinha (até 30 por segundo), para painéis e jogos. Considere excluir este tipo de evento do recorder."
         }
       }
     }

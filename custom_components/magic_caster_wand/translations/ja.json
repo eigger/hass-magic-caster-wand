@@ -29,10 +29,12 @@
         "description": "呪文検出用の TFLite サーバー URL とタイムアウトを設定します。",
         "data": {
           "tflite_url": "TFLite サーバー URL",
-          "spell_timeout": "呪文のタイムアウト（秒）"
+          "spell_timeout": "呪文のタイムアウト（秒）",
+          "motion_events": "モーションイベントを公開"
         },
         "data_description": {
-          "spell_timeout": "検出した呪文が待機状態に戻るまでの秒数です。0 で無効になります。"
+          "spell_timeout": "検出した呪文が待機状態に戻るまでの秒数です。0 で無効になります。",
+          "motion_events": "呪文トラッキングが有効な間、ワンドの傾きを含む magic_caster_wand_motion イベントを発行します（毎秒最大 30 回）。ダッシュボードやゲーム向けです。このイベントタイプはレコーダーから除外することを検討してください。"
         }
       }
     }

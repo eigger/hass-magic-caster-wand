@@ -29,10 +29,12 @@
         "description": "Configura l'URL del server TFLite per il rilevamento degli incantesimi e il timeout degli incantesimi.",
         "data": {
           "tflite_url": "URL del server TFLite",
-          "spell_timeout": "Timeout incantesimo (secondi)"
+          "spell_timeout": "Timeout incantesimo (secondi)",
+          "motion_events": "Pubblica eventi di movimento"
         },
         "data_description": {
-          "spell_timeout": "Tempo in secondi prima che un incantesimo rilevato torni in attesa. Imposta 0 per disattivare il timeout."
+          "spell_timeout": "Tempo in secondi prima che un incantesimo rilevato torni in attesa. Imposta 0 per disattivare il timeout.",
+          "motion_events": "Mentre il tracciamento degli incantesimi è attivo, genera eventi magic_caster_wand_motion con l'inclinazione della bacchetta (fino a 30 al secondo), per dashboard e giochi. Valuta di escludere questo tipo di evento dal recorder."
         }
       }
     }

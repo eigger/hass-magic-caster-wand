@@ -29,10 +29,12 @@
         "description": "TFLite-Server-URL und Zeitlimit für die Zaubererkennung konfigurieren.",
         "data": {
           "tflite_url": "TFLite-Server-URL",
-          "spell_timeout": "Zauber-Zeitlimit (Sekunden)"
+          "spell_timeout": "Zauber-Zeitlimit (Sekunden)",
+          "motion_events": "Bewegungsereignisse veröffentlichen"
         },
         "data_description": {
-          "spell_timeout": "Zeit bis ein erkannter Zauber auf Warten zurückgesetzt wird. 0 deaktiviert das Zeitlimit."
+          "spell_timeout": "Zeit bis ein erkannter Zauber auf Warten zurückgesetzt wird. 0 deaktiviert das Zeitlimit.",
+          "motion_events": "Solange die Zauberverfolgung aktiv ist, werden magic_caster_wand_motion-Ereignisse mit der Neigung des Zauberstabs ausgelöst (bis zu 30 pro Sekunde), für Dashboards und Spiele. Erwäge, diesen Ereignistyp vom Recorder auszuschließen."
         }
       }
     }

@@ -29,10 +29,12 @@
         "description": "주문 감지를 위한 TFLite 서버 URL과 주문 시간 제한을 설정합니다.",
         "data": {
           "tflite_url": "TFLite 서버 URL",
-          "spell_timeout": "주문 시간 제한(초)"
+          "spell_timeout": "주문 시간 제한(초)",
+          "motion_events": "모션 이벤트 게시"
         },
         "data_description": {
-          "spell_timeout": "감지된 주문이 대기 상태로 초기화되기까지의 시간(초)입니다. 0으로 설정하면 시간 제한을 사용하지 않습니다."
+          "spell_timeout": "감지된 주문이 대기 상태로 초기화되기까지의 시간(초)입니다. 0으로 설정하면 시간 제한을 사용하지 않습니다.",
+          "motion_events": "주문 추적이 켜져 있는 동안 완드의 기울기를 담은 magic_caster_wand_motion 이벤트를 발생시킵니다(초당 최대 30회). 대시보드와 게임에 사용할 수 있습니다. 이 이벤트 유형은 레코더에서 제외하는 것을 고려하세요."
         }
       }
     }
