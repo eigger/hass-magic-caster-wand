@@ -263,3 +263,10 @@ Windows 기본 cp949에서 중앙 검사의 UTF-8 파일 읽기가 실패하므�
 - User requested a squash merge and release with GitHub generated notes after [PR #153](https://github.com/eigger/hass-magic-caster-wand/pull/153) added the Arabic (ar) locale. Owner Claude Code root. Base `695b38b`; prior release `2.3.0`, candidate `2.3.1`. Only the integration patch version is incremented; requirements and minimum HA support are preserved.
 - This version-only change is validated by the existing PR CI, followed by exact merged-candidate CI before publishing. The translation was checked for key/placeholder/token parity with en.json; no native-speaker or hardware verification was performed.
 - Publish from the successful exact candidate commit with GitHub `--generate-notes`; do not move/reuse existing tags. The existing release workflow attaches the integration ZIP; asset completion is verified separately.
+
+
+## 2026-12-14 Feature release 2.4.0
+
+- User requested a release with GitHub generated notes after [PR #155](https://github.com/eigger/hass-magic-caster-wand/pull/155) added opt-in motion events and [PR #156](https://github.com/eigger/hass-magic-caster-wand/pull/156) added the Cast result event entity. Owner Claude Code root. Base `364182f`; prior release `2.3.1`, candidate `2.4.0`. Only the integration minor version is incremented; requirements and minimum HA support are preserved.
+- This version-only change is validated by the existing PR CI, followed by exact merged-candidate CI before publishing. No hardware verification was performed.
+- Publish from the successful exact candidate commit with GitHub `--generate-notes`; do not move/reuse existing tags. The existing release workflow attaches the integration ZIP; asset completion is verified separately.
