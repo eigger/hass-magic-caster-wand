@@ -46,6 +46,7 @@ Open the integration's options from **Settings → Devices & services**.
 |---|---|---|
 | TFLite Server URL | `http://b5e3f765-tflite-server:8000` | Address of the separately installed recognition server; use a reachable URL for your deployment. |
 | Spell Timeout | `0` seconds | Nonnegative time until a detected spell resets to `awaiting`; `0` disables the timeout. |
+| Publish motion events | off | While Spell Tracking streams IMU data, fire `magic_caster_wand_motion` events with the wand's tilt (see below). |
 
 The server and a compatible `model.tflite` are optional external components for
 the server recognition/Spell Canvas path. They are not needed for native wand
@@ -67,3 +68,21 @@ has the firmware's approximately 800 ms pulse regardless of the requested durati
 See [the complete action reference](user-guide.md#available-services) and the
 [gesture gallery](user-guide.md#spell-gestures). Avoid overlapping macro sequences
 while diagnosing transmission problems; a retry may repeat an effect already applied.
+
+## Motion events
+
+With **Publish motion events** enabled and Spell Tracking on, the integration
+reduces each IMU batch to a smoothed gravity vector and fires a
+`magic_caster_wand_motion` event, at most 30 times per second:
+
+| Field | Meaning |
+|---|---|
+| `device_id` | Home Assistant device of the wand |
+| `address` | Bluetooth address of the wand |
+| `pitch` | Tilt up/down in degrees |
+| `roll` | Tilt left/right in degrees |
+| `gravity` | Smoothed accelerometer vector `[x, y, z]` in g |
+
+Tilt comes from the accelerometer only, so it does not drift, but it does not
+capture rotation around the vertical axis. The events are frequent; consider
+excluding `magic_caster_wand_motion` from the recorder.

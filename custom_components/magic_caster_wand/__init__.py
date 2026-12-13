@@ -14,8 +14,10 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .common_ble import BLEData
 from .const import (
+    CONF_MOTION_EVENTS,
     CONF_SPELL_TIMEOUT,
     CONF_TFLITE_URL,
+    DEFAULT_MOTION_EVENTS,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SPELL_TIMEOUT,
     DEFAULT_TFLITE_URL,
@@ -25,6 +27,7 @@ from .device_setup import create_device, create_runtime_data
 from .link import async_reconcile_links
 from .mcb_ble import McbDevice as McbDevice
 from .mcw_ble import McwDevice
+from .motion import MotionEventPublisher
 from .runtime_data import MagicCasterWandConfigEntry
 from .runtime_data import MagicCasterWandRuntimeData as MagicCasterWandRuntimeData
 from .services import async_setup_services, async_unload_services
@@ -118,6 +121,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: MagicCasterWandConfigEnt
 
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         await async_reconcile_links(hass)
+
+        if isinstance(device, McwDevice) and entry.options.get(CONF_MOTION_EVENTS, DEFAULT_MOTION_EVENTS):
+            publisher = MotionEventPublisher(hass, address, entry.runtime_data.imu_coordinator)
+            entry.async_on_unload(publisher.async_start())
 
         # Register update listener to handle options changes
         entry.async_on_unload(entry.add_update_listener(async_update_options))
