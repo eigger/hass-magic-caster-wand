@@ -256,3 +256,10 @@ Windows 기본 cp949에서 중앙 검사의 UTF-8 파일 읽기가 실패하므�
 - User requested a release with GitHub generated notes after [PR #149](https://github.com/eigger/hass-magic-caster-wand/pull/149) added 12 locales (zh-Hant, it, nl, pl, pt, pt-BR, ru, uk, sv, cs, tr, da). Owner Claude Code root. Base `38a83fade8d173de92ecbae8aa2cfbc321d792b9`; prior release `2.2.1`, candidate `2.3.0`. Only the integration minor version is incremented; requirements `['numpy', 'blesession>=0.10.0', 'bluetooth-sensor-state-data==1.7.5']` and minimum HA support are preserved.
 - This version-only change is validated by the existing minimum/current/package-minimum/payload/browser PR CI, followed by exact merged-candidate CI before publishing. Translations were checked for key/placeholder/token parity with en.json; no native-speaker or hardware verification was performed.
 - Publish from the successful exact candidate commit with GitHub `--generate-notes`; do not move/reuse existing tags. The existing release workflow attaches the integration ZIP; asset completion is verified separately.
+
+
+## 2026-12-13 Translation release 2.3.1
+
+- User requested a squash merge and release with GitHub generated notes after [PR #153](https://github.com/eigger/hass-magic-caster-wand/pull/153) added the Arabic (ar) locale. Owner Claude Code root. Base `695b38b`; prior release `2.3.0`, candidate `2.3.1`. Only the integration patch version is incremented; requirements and minimum HA support are preserved.
+- This version-only change is validated by the existing PR CI, followed by exact merged-candidate CI before publishing. The translation was checked for key/placeholder/token parity with en.json; no native-speaker or hardware verification was performed.
+- Publish from the successful exact candidate commit with GitHub `--generate-notes`; do not move/reuse existing tags. The existing release workflow attaches the integration ZIP; asset completion is verified separately.
