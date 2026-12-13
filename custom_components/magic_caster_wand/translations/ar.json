@@ -1,0 +1,192 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "اختر جهازًا لإعداده",
+        "data": {
+          "address": "الجهاز"
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "هل تريد إعداد {name}؟"
+      }
+    },
+    "abort": {
+      "no_devices_found": "لم يتم العثور على أي أجهزة",
+      "already_in_progress": "عملية الإعداد قيد التنفيذ بالفعل",
+      "already_configured": "تم إعداد الجهاز مسبقًا",
+      "not_supported": "الجهاز غير مدعوم",
+      "reauth_successful": "تمت إعادة المصادقة بنجاح",
+      "cannot_connect": "فشل الاتصال",
+      "unknown": "خطأ غير متوقع"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "إعدادات Magic Caster Wand",
+        "description": "اضبط عنوان URL لخادم TFLite المستخدم في اكتشاف التعاويذ، ومهلة التعويذة.",
+        "data": {
+          "tflite_url": "عنوان URL لخادم TFLite",
+          "spell_timeout": "مهلة التعويذة (بالثواني)"
+        },
+        "data_description": {
+          "spell_timeout": "المدة بالثواني قبل أن تعود التعويذة المكتشفة إلى حالة الانتظار. اضبطها على 0 لتعطيل المهلة."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "spell": {
+        "name": "التعويذة"
+      },
+      "battery": {
+        "name": "البطارية"
+      },
+      "battery_state": {
+        "name": "حالة البطارية"
+      },
+      "spell_mode": {
+        "name": "وضع اكتشاف التعاويذ"
+      },
+      "calibration_button": {
+        "name": "معايرة الأزرار"
+      },
+      "calibration_imu": {
+        "name": "معايرة IMU"
+      },
+      "ble_connection_duration": {
+        "name": "مدة الاتصال"
+      },
+      "ble_failure_count": {
+        "name": "عدد مرات الفشل"
+      },
+      "ble_last_failure": {
+        "name": "آخر فشل"
+      }
+    },
+    "binary_sensor": {
+      "button_1": {
+        "name": "الزر 1"
+      },
+      "button_2": {
+        "name": "الزر 2"
+      },
+      "button_3": {
+        "name": "الزر 3"
+      },
+      "button_4": {
+        "name": "الزر 4"
+      },
+      "connected": {
+        "name": "متصل"
+      },
+      "lid": {
+        "name": "الغطاء"
+      },
+      "usb_plugged": {
+        "name": "USB موصول"
+      },
+      "wand_present": {
+        "name": "العصا"
+      }
+    },
+    "button": {
+      "calibration_button": {
+        "name": "معايرة الأزرار"
+      },
+      "calibration_imu": {
+        "name": "معايرة IMU"
+      }
+    },
+    "switch": {
+      "connect": {
+        "name": "اتصال"
+      },
+      "spell_tracking": {
+        "name": "تتبع التعاويذ"
+      }
+    },
+    "select": {
+      "casting_led_color": {
+        "name": "لون LED أثناء الإلقاء"
+      }
+    },
+    "text": {
+      "alias": {
+        "name": "الاسم المستعار"
+      }
+    },
+    "camera": {
+      "spell_canvas": {
+        "name": "لوحة التعويذة"
+      }
+    }
+  },
+  "services": {
+    "vibrate": {
+      "name": "اهتزاز العصا",
+      "description": "يجعل العصا تهتز. يُنتج الأمر الواحد نبضة ثابتة مدتها 800 مللي ثانية تقريبًا بغض النظر عن المدة المطلوبة.",
+      "fields": {
+        "duration": {
+          "name": "المدة",
+          "description": "مدة الاهتزاز المطلوبة بالمللي ثانية. قد تُطيل الأوامر المتقاربة زمنيًا نبضة البرنامج الثابت."
+        }
+      }
+    },
+    "set_led": {
+      "name": "ضبط LED",
+      "description": "يضبط لون مجموعة LED محددة في العصا.",
+      "fields": {
+        "group": {
+          "name": "مجموعة LED",
+          "description": "مجموعة LED المراد التحكم بها."
+        },
+        "rgb_color": {
+          "name": "لون RGB",
+          "description": "اللون بصيغة RGB."
+        },
+        "duration": {
+          "name": "المدة",
+          "description": "مدة الإضاءة بالمللي ثانية. استخدم 0 لإضاءة دائمة."
+        }
+      }
+    },
+    "send_macro": {
+      "name": "إرسال ماكرو",
+      "description": "يرسل سلسلة من أوامر الماكرو إلى عصا أو صندوق. تُنفَّذ الأوامر بالترتيب ويمكنها تغيير مصابيح LED والانتظار والاهتزاز وتعريف الحلقات. يحتوي الصندوق على مجموعة LED واحدة (TIP) ولا يحتوي على محرك اهتزاز.",
+      "fields": {
+        "commands": {
+          "name": "أوامر الماكرو",
+          "description": "قائمة بكائنات الأوامر. المفاتيح المدعومة: changeled (group, rgb, duration) وclear وdelay (delay) وbuzz (buzz) وset_loops (1–255) وloop وwait. مجموعات LED: TIP وMID_UPPER وMID_LOWER وPOMMEL (أو 0–3). تتراوح قنوات RGB بين 0 و255، والمدة بالمللي ثانية."
+        }
+      }
+    },
+    "clear_leds": {
+      "name": "إطفاء مصابيح LED",
+      "description": "يطفئ جميع مصابيح LED في العصا."
+    },
+    "play_spell": {
+      "name": "تشغيل تأثير تعويذة",
+      "description": "يشغّل تأثير ماكرو لتعويذة محددة مسبقًا.",
+      "fields": {
+        "spell": {
+          "name": "التعويذة",
+          "description": "تأثير التعويذة المراد تشغيله."
+        }
+      }
+    }
+  },
+  "selector": {
+    "led_group": {
+      "options": {
+        "tip": "الطرف",
+        "pommel": "المقبض",
+        "mid_lower": "الوسط السفلي",
+        "mid_upper": "الوسط العلوي"
+      }
+    }
+  }
+}
