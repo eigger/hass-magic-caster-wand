@@ -103,7 +103,8 @@ class RemoteTensorSpellDetector(SpellDetector):
         if not outputs:
             raise SpellDetectionError("remote server returned no outputs")
 
-        probs = outputs[0].get("data") if isinstance(outputs, list) and len(outputs) else None
+        first = outputs[0] if isinstance(outputs, list) and len(outputs) else None
+        probs = first.get("data") if isinstance(first, dict) else None
         if probs is None:
             raise SpellDetectionError("remote server response has no probabilities")
 
@@ -113,6 +114,8 @@ class RemoteTensorSpellDetector(SpellDetector):
 
         try:
             probabilities = np.array(probs, dtype=np.float32)
+            if probabilities.ndim != 1 or not 0 < probabilities.size <= len(ALL_SPELLS):
+                raise ValueError
             best_index = int(np.argmax(probabilities))
             best_prob = float(probabilities[best_index])
         except Exception as exc:  # pragma: no cover - defensive
