@@ -123,6 +123,22 @@
       "spell_canvas": {
         "name": "Zauberleinwand"
       }
+    },
+    "event": {
+      "cast_result": {
+        "name": "Zauberergebnis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "recognized": "Erkannt",
+              "not_recognized": "Nicht erkannt"
+            }
+          },
+          "spell": {
+            "name": "Zauber"
+          }
+        }
+      }
     }
   },
   "services": {

@@ -123,6 +123,22 @@
       "spell_canvas": {
         "name": "Spell Canvas"
       }
+    },
+    "event": {
+      "cast_result": {
+        "name": "Cast result",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "recognized": "Recognized",
+              "not_recognized": "Not recognized"
+            }
+          },
+          "spell": {
+            "name": "Spell"
+          }
+        }
+      }
     }
   },
   "services": {

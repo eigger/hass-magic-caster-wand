@@ -123,6 +123,22 @@
       "spell_canvas": {
         "name": "Lienzo de hechizos"
       }
+    },
+    "event": {
+      "cast_result": {
+        "name": "Resultado del hechizo",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "recognized": "Reconocido",
+              "not_recognized": "No reconocido"
+            }
+          },
+          "spell": {
+            "name": "Hechizo"
+          }
+        }
+      }
     }
   },
   "services": {

@@ -146,6 +146,27 @@ The box has only the `TIP` LED group and ignores vibration macro commands. See [
 
 [Server screenshots and the original Spell Canvas walkthrough](docs/user-guide.md#spell-canvas) remain available. Built-in wand spell automations remain the starting point when you do not have the external model.
 
+## React to missed casts
+
+Each wand has a **Cast result** event entity. It fires `recognized` (with the spell in the `spell` attribute) for every recognized spell, and `not_recognized` when server recognition ran on a stroke but matched nothing. A short grip or a wand that did not move does not count as a miss. For example, flash the wand tip red on a miss:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.mcw_example_cast_result
+    attribute: event_type
+    to: not_recognized
+actions:
+  - action: magic_caster_wand.set_led
+    target:
+      entity_id: sensor.mcw_example_spell
+    data:
+      group: tip
+      rgb_color: [255, 0, 0]
+      duration: 500
+mode: single
+```
+
 ## Connection help and documentation
 
 Bluetooth discovery, connection and successful command execution are separate stages. If the wand disconnects, wake it and turn **Connect** on again; check proxy slots, distance and other connected apps. Hardware and firmware combinations vary; see [troubleshooting and diagnostic entities](docs/troubleshooting.md).

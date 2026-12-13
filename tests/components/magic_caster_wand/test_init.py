@@ -27,6 +27,7 @@ async def test_setup_unload_reload(hass, entry, bluetooth_transport):
         "binary_sensor",
         "button",
         "camera",
+        "event",
     }
     camera_id = next(entity.entity_id for entity in entities if entity.domain == "camera")
     assert hass.states.get(camera_id) is not None

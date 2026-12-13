@@ -146,6 +146,27 @@ data:
 
 [서버 화면과 기존 Spell Canvas 안내(영어)](docs/user-guide.md#spell-canvas)도 계속 볼 수 있습니다. 외부 모델이 없다면 내장 주문을 활용하는 자동화부터 시작하세요.
 
+## 인식 실패에 반응하기
+
+지팡이마다 **Cast result** 이벤트 엔티티가 있습니다. 주문이 인식되면 `recognized`(주문 이름은 `spell` 속성)를, 서버 인식이 실행됐지만 일치하는 주문이 없으면 `not_recognized`를 발생시킵니다. 잠깐 쥐었거나 움직이지 않은 경우는 실패로 보지 않습니다. 예를 들어 인식에 실패하면 지팡이 끝을 빨갛게 깜박일 수 있습니다.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.mcw_example_cast_result
+    attribute: event_type
+    to: not_recognized
+actions:
+  - action: magic_caster_wand.set_led
+    target:
+      entity_id: sensor.mcw_example_spell
+    data:
+      group: tip
+      rgb_color: [255, 0, 0]
+      duration: 500
+mode: single
+```
+
 ## 연결 도움말과 문서
 
 Bluetooth 발견, 연결, 명령 실행 성공은 각각 다른 단계입니다. 연결이 끊기면 지팡이를 깨우고 **Connect**를 다시 켜세요. 프록시 연결 슬롯·거리·다른 앱의 연결도 확인합니다. 기기·펌웨어 조합에 따라 동작이 다를 수 있습니다. [문제 해결 및 진단 엔티티](docs/troubleshooting.ko.md)를 참고하세요.

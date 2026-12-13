@@ -3,6 +3,7 @@
 import asyncio
 import logging
 from collections import deque
+from collections.abc import Callable
 from contextlib import AsyncExitStack
 
 from bleak import BleakClient
@@ -20,6 +21,10 @@ from .spell_tracker import SpellTracker
 _LOGGER = logging.getLogger(__name__)
 
 CAST_TRAIL_LENGTH = 1000
+
+# Cast results reported to add_cast_result_listener (the "Cast result" event entity).
+CAST_RECOGNIZED = "recognized"
+CAST_NOT_RECOGNIZED = "not_recognized"
 
 
 class McwDevice:
@@ -57,6 +62,7 @@ class McwDevice:
         self._coordinator_connection = None
         self._spell_timeout = spell_timeout
         self._spell_tracker: SpellTracker | None = None
+        self._cast_result_listeners: list[Callable[[str, str | None], None]] = []
         self._button_all_pressed: bool = False
         self._imu_streaming: bool = False
         self._imu_stop_count = 0
@@ -140,6 +146,8 @@ class McwDevice:
         if self._coordinator_spell:
             self._coordinator_spell.async_set_updated_data(data)
             self._schedule_spell_reset()
+        if data and data != "awaiting":
+            self._notify_cast_result(CAST_RECOGNIZED, data)
 
     def _callback_battery(self, data: float) -> None:
         """Handle battery update callback."""
@@ -184,7 +192,28 @@ class McwDevice:
             _LOGGER.debug("Server-side spell detected: %s", spell_name)
             self._coordinator_spell.async_set_updated_data(spell_name)
             self._schedule_spell_reset()
+            self._notify_cast_result(CAST_RECOGNIZED, spell_name)
             await self.buzz(100)
+        elif not spell_name and self._spell_tracker.last_recognition_attempted and self.spell_tracking_active:
+            _LOGGER.debug("Server-side spell not recognized")
+            self._notify_cast_result(CAST_NOT_RECOGNIZED)
+
+    def add_cast_result_listener(self, listener: Callable[[str, str | None], None]) -> Callable[[], None]:
+        """Call listener(result, spell) after each cast; return a function that removes it.
+
+        result is CAST_RECOGNIZED (with the spell) or CAST_NOT_RECOGNIZED (spell None).
+        A miss is only reported when the detector actually ran, so a quick grip or
+        letting go of a wand that did not move is not a cast.
+        """
+        self._cast_result_listeners.append(listener)
+        return lambda: self._cast_result_listeners.remove(listener)
+
+    def _notify_cast_result(self, result: str, spell: str | None = None) -> None:
+        for listener in list(self._cast_result_listeners):
+            try:
+                listener(result, spell)
+            except Exception:
+                _LOGGER.exception("Cast result listener failed")
 
     async def _turn_on_casting_led(self) -> None:
         """Turn on the casting LED with configured color."""

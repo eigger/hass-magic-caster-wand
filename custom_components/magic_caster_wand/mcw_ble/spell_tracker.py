@@ -201,6 +201,9 @@ class SpellTracker:
     def __init__(self, detector: SpellDetector | None):
         self._detector: SpellDetector | None = detector
         self._state = SpellTrackerState()
+        #: Whether the last recognition got as far as asking the detector. False
+        #: when the recording was too short or still (a grip, not a cast).
+        self.last_recognition_attempted: bool = False
 
     # ── Lifecycle ────────────────────────────────────────────────────────────
 
@@ -296,6 +299,7 @@ class SpellTracker:
     async def _recognize_spell(self, confidence_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD) -> str | None:
         """Prepare the recorded gesture and ask the detector to classify it."""
         count = self._state.position_count
+        self.last_recognition_attempted = False
         _LOGGER.debug("Spell recognition started with %d positions", count)
 
         if self._detector is None:
@@ -306,6 +310,7 @@ class SpellTracker:
         if features is None:
             return None
 
+        self.last_recognition_attempted = True
         spell_name = await self._detector.detect(features, np.float32(confidence_threshold))
         if spell_name is None:
             _LOGGER.debug("Spell recognition failed: no spell recognized with sufficient confidence")

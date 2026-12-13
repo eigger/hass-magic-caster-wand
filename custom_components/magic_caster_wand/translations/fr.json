@@ -123,6 +123,22 @@
       "spell_canvas": {
         "name": "Toile des sorts"
       }
+    },
+    "event": {
+      "cast_result": {
+        "name": "Résultat du sort",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "recognized": "Reconnu",
+              "not_recognized": "Non reconnu"
+            }
+          },
+          "spell": {
+            "name": "Sort"
+          }
+        }
+      }
     }
   },
   "services": {

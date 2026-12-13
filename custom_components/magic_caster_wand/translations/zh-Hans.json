@@ -123,6 +123,22 @@
       "spell_canvas": {
         "name": "咒语画布"
       }
+    },
+    "event": {
+      "cast_result": {
+        "name": "施法结果",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "recognized": "已识别",
+              "not_recognized": "未识别"
+            }
+          },
+          "spell": {
+            "name": "咒语"
+          }
+        }
+      }
     }
   },
   "services": {
