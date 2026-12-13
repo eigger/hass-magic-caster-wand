@@ -4,7 +4,7 @@ from typing import Any, Optional
 import aiohttp
 import numpy as np
 
-from .spell_detector import SpellDetector
+from .spell_detector import SpellDetectionError, SpellDetector
 from .spells import ALL_SPELLS
 
 _LOGGER = logging.getLogger(__name__)
@@ -97,15 +97,15 @@ class RemoteTensorSpellDetector(SpellDetector):
             }
         except Exception as exc:  # pragma: no cover - defensive
             _LOGGER.error("Failed to prepare detector payload (%s)", type(exc).__name__)
-            return None
+            raise SpellDetectionError("payload preparation failed") from None
 
         outputs = await self._invoke(payload)
         if not outputs:
-            return None
+            raise SpellDetectionError("remote server returned no outputs")
 
         probs = outputs[0].get("data") if isinstance(outputs, list) and len(outputs) else None
         if probs is None:
-            return None
+            raise SpellDetectionError("remote server response has no probabilities")
 
         # Flatten potential batch dim
         if isinstance(probs, list) and len(probs) > 0 and isinstance(probs[0], list):
@@ -117,7 +117,7 @@ class RemoteTensorSpellDetector(SpellDetector):
             best_prob = float(probabilities[best_index])
         except Exception as exc:  # pragma: no cover - defensive
             _LOGGER.warning("Invalid probabilities from remote server (%s)", type(exc).__name__)
-            return None
+            raise SpellDetectionError("invalid probabilities from remote server") from None
 
         if best_prob < float(confidence_threshold):
             return None
@@ -140,6 +140,7 @@ class RemoteTensorSpellDetector(SpellDetector):
             _LOGGER.info("Remote detector model initialized successfully")
 
     async def _invoke(self, payload: dict[str, Any]) -> Optional[list[dict[str, Any]]]:
+        """Post the payload; raise SpellDetectionError when the request fails."""
         url = f"{self._base_url}/api/invoke"
         try:
             _LOGGER.debug("Sending remote detector request")
@@ -152,4 +153,4 @@ class RemoteTensorSpellDetector(SpellDetector):
                 return outputs if isinstance(outputs, list) else None
         except Exception as exc:
             _LOGGER.warning("Remote detector request failed (%s)", type(exc).__name__)
-            return None
+            raise SpellDetectionError("remote detector request failed") from None

@@ -187,14 +187,18 @@ class McwDevice:
         if self._spell_tracker is None:
             return
 
-        spell_name = await self._spell_tracker.stop()
-        if spell_name and self._coordinator_spell and self.spell_tracking_active:
-            _LOGGER.debug("Server-side spell detected: %s", spell_name)
-            self._coordinator_spell.async_set_updated_data(spell_name)
-            self._schedule_spell_reset()
-            self._notify_cast_result(CAST_RECOGNIZED, spell_name)
+        result = await self._spell_tracker.stop()
+        if not result.attempted or not self.spell_tracking_active:
+            return
+
+        if result.spell:
+            _LOGGER.debug("Server-side spell detected: %s", result.spell)
+            if self._coordinator_spell:
+                self._coordinator_spell.async_set_updated_data(result.spell)
+                self._schedule_spell_reset()
+            self._notify_cast_result(CAST_RECOGNIZED, result.spell)
             await self.buzz(100)
-        elif not spell_name and self._spell_tracker.last_recognition_attempted and self.spell_tracking_active:
+        else:
             _LOGGER.debug("Server-side spell not recognized")
             self._notify_cast_result(CAST_NOT_RECOGNIZED)
 

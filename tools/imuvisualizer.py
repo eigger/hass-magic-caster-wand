@@ -118,7 +118,7 @@ class SpellRenderer:
 
     async def end_spell(self) -> str | None:
         """End the current spell gesture and return the recognized spell name."""
-        return await self.tracker.stop()
+        return (await self.tracker.stop()).spell
 
     def update_imu(self, accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z):
         point: tuple[np.float32, np.float32] | None = self.tracker.update(accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z)

@@ -3,6 +3,10 @@ from abc import ABC, abstractmethod
 import numpy as np
 
 
+class SpellDetectionError(Exception):
+    """The detector could not classify the gesture (server down, bad response)."""
+
+
 class SpellDetector(ABC):
     """Base class for spell detection from normalized position data."""
 
@@ -18,5 +22,9 @@ class SpellDetector(ABC):
         Returns:
             The detected spell name as a string, or None if no spell was recognized
             with sufficient confidence.
+
+        Raises:
+            SpellDetectionError: Detection could not run or its result was unusable.
+                This is different from returning None, which is a genuine miss.
         """
         pass

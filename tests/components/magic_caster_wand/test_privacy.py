@@ -8,6 +8,7 @@ import pytest
 from custom_components.magic_caster_wand.mcb_ble.mcb import McbClient
 from custom_components.magic_caster_wand.mcw_ble.mcw import McwClient
 from custom_components.magic_caster_wand.mcw_ble.remote_tensor_spell_detector import RemoteTensorSpellDetector
+from custom_components.magic_caster_wand.mcw_ble.spell_detector import SpellDetectionError
 
 SECRET = "token=private AA:BB:CC:DD:EE:FF https://user:password@192.0.2.4"
 
@@ -37,7 +38,8 @@ async def test_remote_logs_exclude_url_payload_body_and_exceptions(caplog):
     await detector._initialize_model()
     await detector._invoke({"input": SECRET})
     session.post.side_effect = RuntimeError(SECRET)
-    assert await detector._invoke({"input": SECRET}) is None
+    with pytest.raises(SpellDetectionError):
+        await detector._invoke({"input": SECRET})
     assert SECRET not in caplog.text
     assert "user:password" not in caplog.text
     assert "192.0.2.4" not in caplog.text

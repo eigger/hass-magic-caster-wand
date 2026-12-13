@@ -154,8 +154,13 @@ data:
 triggers:
   - trigger: state
     entity_id: event.mcw_example_cast_result
+    not_from: unavailable
+    not_to: unavailable
+conditions:
+  - condition: state
+    entity_id: event.mcw_example_cast_result
     attribute: event_type
-    to: not_recognized
+    state: not_recognized
 actions:
   - action: magic_caster_wand.set_led
     target:
