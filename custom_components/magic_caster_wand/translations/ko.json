@@ -125,6 +125,22 @@
       "spell_canvas": {
         "name": "주문 캔버스"
       }
+    },
+    "event": {
+      "cast_result": {
+        "name": "주문 결과",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "recognized": "인식됨",
+              "not_recognized": "인식 안 됨"
+            }
+          },
+          "spell": {
+            "name": "주문"
+          }
+        }
+      }
     }
   },
   "services": {

@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .spell_detector import SpellDetector
+from .spell_detector import SpellDetectionError, SpellDetector
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -181,6 +181,16 @@ class MahonyFilter:
         return self.attitude
 
 
+@dataclass(frozen=True)
+class RecognitionResult:
+    """Outcome of one recognition: the spell and whether the detector gave an answer."""
+
+    spell: str | None = None
+    #: True when the detector classified the stroke (a hit or a genuine miss).
+    #: False when the recording was too short or still, or the detector failed.
+    attempted: bool = False
+
+
 @dataclass
 class SpellTrackerState:
     """Mutable state of a :class:`SpellTracker`."""
@@ -219,8 +229,8 @@ class SpellTracker:
         state.position_count = 1
         state.tracking_active = True
 
-    async def stop(self) -> str | None:
-        """Finish recording and return the recognized spell name, if any."""
+    async def stop(self) -> RecognitionResult:
+        """Finish recording and return the recognition outcome."""
         self._state.tracking_active = False
         return await self._recognize_spell()
 
@@ -293,23 +303,27 @@ class SpellTracker:
 
     # ── Recognition ──────────────────────────────────────────────────────────
 
-    async def _recognize_spell(self, confidence_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD) -> str | None:
+    async def _recognize_spell(self, confidence_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD) -> RecognitionResult:
         """Prepare the recorded gesture and ask the detector to classify it."""
         count = self._state.position_count
         _LOGGER.debug("Spell recognition started with %d positions", count)
 
         if self._detector is None:
             _LOGGER.debug("Spell recognition skipped: no detector configured")
-            return None
+            return RecognitionResult()
 
         features = build_detector_input(self._state.points[:count])
         if features is None:
-            return None
+            return RecognitionResult()
 
-        spell_name = await self._detector.detect(features, np.float32(confidence_threshold))
+        try:
+            spell_name = await self._detector.detect(features, np.float32(confidence_threshold))
+        except SpellDetectionError:
+            _LOGGER.debug("Spell recognition failed: detector error")
+            return RecognitionResult()
         if spell_name is None:
             _LOGGER.debug("Spell recognition failed: no spell recognized with sufficient confidence")
-        return spell_name
+        return RecognitionResult(spell_name, attempted=True)
 
 
 def _is_idle(points: np.ndarray, first: int, second: int) -> bool:

@@ -40,6 +40,7 @@ PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.CAMERA,
+    Platform.EVENT,
 ]
 
 _LOGGER = logging.getLogger(__name__)

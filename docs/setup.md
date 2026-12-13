@@ -61,6 +61,11 @@ and Spell Canvas features. Boxes expose their own battery/connection and box sta
 they do not provide a wand IMU or vibration motor. Use the device page to find your
 actual entity IDs; IDs vary with the address and registry customization.
 
+Each wand also has a **Cast result** event entity. It fires `recognized` (with a
+`spell` attribute) when the wand or the recognition server reports a spell, and
+`not_recognized` when server recognition ran on a stroke but matched nothing. A short
+grip or a wand that did not move is not reported as a miss.
+
 Actions are `magic_caster_wand.vibrate`, `set_led`, `clear_leds`, `play_spell` and
 `send_macro`. Choose a target entity belonging to the intended device. The box has
 one LED group (`TIP`) and ignores vibration macro commands. A single wand vibration

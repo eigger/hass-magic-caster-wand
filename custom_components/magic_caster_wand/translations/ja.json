@@ -125,6 +125,22 @@
       "spell_canvas": {
         "name": "呪文キャンバス"
       }
+    },
+    "event": {
+      "cast_result": {
+        "name": "詠唱結果",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "recognized": "認識",
+              "not_recognized": "認識されず"
+            }
+          },
+          "spell": {
+            "name": "呪文"
+          }
+        }
+      }
     }
   },
   "services": {

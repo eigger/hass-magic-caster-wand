@@ -146,6 +146,32 @@ data:
 
 [서버 화면과 기존 Spell Canvas 안내(영어)](docs/user-guide.md#spell-canvas)도 계속 볼 수 있습니다. 외부 모델이 없다면 내장 주문을 활용하는 자동화부터 시작하세요.
 
+## 인식 실패에 반응하기
+
+지팡이마다 **Cast result** 이벤트 엔티티가 있습니다. 주문이 인식되면 `recognized`(주문 이름은 `spell` 속성)를, 서버 인식이 실행됐지만 일치하는 주문이 없으면 `not_recognized`를 발생시킵니다. 잠깐 쥐었거나 움직이지 않은 경우는 실패로 보지 않습니다. 예를 들어 인식에 실패하면 지팡이 끝을 빨갛게 깜박일 수 있습니다.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.mcw_example_cast_result
+    not_from: unavailable
+    not_to: unavailable
+conditions:
+  - condition: state
+    entity_id: event.mcw_example_cast_result
+    attribute: event_type
+    state: not_recognized
+actions:
+  - action: magic_caster_wand.set_led
+    target:
+      entity_id: sensor.mcw_example_spell
+    data:
+      group: tip
+      rgb_color: [255, 0, 0]
+      duration: 500
+mode: single
+```
+
 ## 지팡이 기울기 사용하기
 
 통합 옵션에서 **Publish motion events**를 켜면 Spell Tracking 중에 지팡이의 `pitch`와 `roll`이 담긴 `magic_caster_wand_motion` 이벤트를 받을 수 있어, 기울기로 조작하는 대시보드나 게임에 쓸 수 있습니다. 필드는 [모션 이벤트(영어)](docs/setup.md#motion-events)를 참고하세요.
