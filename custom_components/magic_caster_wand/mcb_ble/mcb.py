@@ -13,7 +13,7 @@ from typing import Any, Callable, TypeVar
 from bleak import BleakClient, BleakError
 from blesession import guarded_write
 
-from ..common_ble.macros import LedGroup, Macro
+from ..common_ble.macros import FLUSH_MESSAGE, LedGroup, Macro, command_write_size, max_frame_size
 from ..common_ble.notification_dispatcher import NotificationDispatcher
 
 SERVICE_UUID = "57420001-587e-48a0-974c-54686f72c577"
@@ -169,6 +169,7 @@ class McbClient:
         self.callback_wand: Callable[[WANDNOTIFY], None] | None = None
         self.callback_charge: Callable[[CHARGENOTIFY], None] | None = None
         self.lock = asyncio.Lock()
+        self._macro_lock = asyncio.Lock()
 
         self._wand_address: str | None = None
         self._waiting_cmd_event: Event = Event()
@@ -443,8 +444,16 @@ class McbClient:
         await self.write_command(struct.pack("B", MESSAGEIDS.LIGHT_CONTROL_CLEAR_ALL))
 
     async def send_macro(self, macro: Macro) -> None:
-        """Send a macro sequence to the box."""
-        await self.write_command(macro.to_bytes())
+        """Send a macro sequence to the box.
+
+        A flush goes first, then the macro in frames that fit the link's write size.
+        The lock keeps two macros from interleaving their frames.
+        """
+        frames = macro.to_frames(max_frame_size(command_write_size(self.client, COMMAND_UUID)))
+        async with self._macro_lock:
+            await self.write_command(FLUSH_MESSAGE)
+            for frame in frames:
+                await self.write_command(frame)
 
     async def buzz(self, duration_ms: int) -> None:
         """Vibrate the box."""
