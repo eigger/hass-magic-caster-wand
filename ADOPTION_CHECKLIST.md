@@ -270,3 +270,10 @@ Windows 기본 cp949에서 중앙 검사의 UTF-8 파일 읽기가 실패하므�
 - User requested a release with GitHub generated notes after [PR #155](https://github.com/eigger/hass-magic-caster-wand/pull/155) added opt-in motion events and [PR #156](https://github.com/eigger/hass-magic-caster-wand/pull/156) added the Cast result event entity. Owner Claude Code root. Base `364182f`; prior release `2.3.1`, candidate `2.4.0`. Only the integration minor version is incremented; requirements and minimum HA support are preserved.
 - This version-only change is validated by the existing PR CI, followed by exact merged-candidate CI before publishing. No hardware verification was performed.
 - Publish from the successful exact candidate commit with GitHub `--generate-notes`; do not move/reuse existing tags. The existing release workflow attaches the integration ZIP; asset completion is verified separately.
+
+
+## 2026-12-15 Beta release 2.4.1-beta.1
+
+- User requested a squash merge and beta release after [PR #159](https://github.com/eigger/hass-magic-caster-wand/pull/159) made the wand and box flush before each macro and split it to fit the link's write size. Owner Claude Code root. Base `0ff2ea8`; prior release `2.4.0`, candidate `2.4.1-beta.1`. Only the integration version is changed, to a patch pre-release; requirements and minimum HA support are preserved.
+- This version-only change is validated by the existing PR CI, followed by exact merged-candidate CI before publishing. No hardware verification was performed; the beta exists so the change can be checked on real wands and boxes before a stable release.
+- Publish from the successful exact candidate commit as a GitHub pre-release with `--generate-notes`; do not move/reuse existing tags. The existing release workflow attaches the integration ZIP; asset completion is verified separately.
