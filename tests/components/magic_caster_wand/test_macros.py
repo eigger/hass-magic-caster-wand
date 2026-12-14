@@ -1,13 +1,17 @@
 """Tests for the macro wire format."""
 
 import struct
+from unittest.mock import MagicMock, PropertyMock
 
 import pytest
 
 from custom_components.magic_caster_wand.common_ble.macros import (
+    FLUSH_MESSAGE,
     MACROIDS,
     LedGroup,
     Macro,
+    command_write_size,
+    max_frame_size,
 )
 from custom_components.magic_caster_wand.mcw_ble.macros import get_spell_macro
 
@@ -86,3 +90,64 @@ def test_get_spell_macro_normalises_name():
 
 def test_get_spell_macro_unknown_returns_none():
     assert get_spell_macro("not a real spell") is None
+
+
+@pytest.mark.parametrize(
+    ("write_size", "expected"),
+    [(20, 18), (244, 242), (None, 18), ("244", 18), (True, 18), (10, 18)],
+)
+def test_max_frame_size_falls_back_to_the_ble_minimum(write_size, expected):
+    assert max_frame_size(write_size) == expected
+
+
+def test_command_write_size_reads_the_characteristic():
+    client = MagicMock()
+    client.services.get_characteristic.return_value.max_write_without_response_size = 244
+
+    assert command_write_size(client, "uuid") == 244
+    client.services.get_characteristic.assert_called_once_with("uuid")
+
+
+def test_command_write_size_is_unknown_without_the_characteristic():
+    client = MagicMock()
+    client.services.get_characteristic.return_value = None
+
+    assert command_write_size(client, "uuid") is None
+
+
+def test_command_write_size_is_unknown_when_services_fail():
+    client = MagicMock()
+    type(client).services = PropertyMock(side_effect=RuntimeError("not resolved"))
+
+    assert command_write_size(client, "uuid") is None
+
+
+def test_short_macro_is_one_frame_equal_to_to_bytes():
+    macro = Macro().add_buzz(100).add_led(LedGroup.TIP, 1, 2, 3, 400)
+
+    assert macro.to_frames(18) == [macro.to_bytes()]
+
+
+def test_empty_macro_is_one_bare_frame():
+    assert Macro().to_frames(18) == [bytes([MACROIDS.CONTROL])]
+
+
+def test_long_macro_splits_between_commands_within_the_size():
+    macro = Macro()
+    for group in LedGroup:
+        macro.add_led(group, 255, 0, 0, 800)
+    macro.add_delay(500).add_clear()
+
+    frames = macro.to_frames(18)
+
+    assert len(frames) > 1
+    assert all(len(frame) <= 18 for frame in frames)
+    assert all(frame[0] == MACROIDS.CONTROL for frame in frames)
+    # Joined back together the frames carry exactly the original commands.
+    assert b"".join(frame[1:] for frame in frames) == macro.to_bytes()[1:]
+    # Two 7-byte LED commands fit an 18-byte frame; a third does not.
+    assert frames[0] == bytes([MACROIDS.CONTROL]) + macro.commands[0].to_bytes() + macro.commands[1].to_bytes()
+
+
+def test_flush_message_is_the_flush_opcode():
+    assert FLUSH_MESSAGE == bytes([MACROIDS.FLUSH])

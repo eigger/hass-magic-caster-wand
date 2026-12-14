@@ -3,7 +3,36 @@
 import struct
 from dataclasses import dataclass, field
 from enum import IntEnum
-from typing import List, Union
+from typing import Any, List, Union
+
+# Largest write-without-response payload on the smallest BLE link (ATT MTU 23
+# less its 3-byte header): what every link carries.
+MIN_WRITE_SIZE = 20
+# Spare bytes kept below the link's write limit when packing a macro frame.
+FRAME_MARGIN = 2
+
+
+def command_write_size(client: Any, uuid: str) -> int | None:
+    """Return the largest unacknowledged write the link takes on ``uuid``.
+
+    None when the link cannot tell, for example before services are resolved.
+    """
+    try:
+        char = client.services.get_characteristic(uuid)
+        return None if char is None else char.max_write_without_response_size
+    except Exception:  # any backend failure means the size is unknown
+        return None
+
+
+def max_frame_size(write_size: object) -> int:
+    """Return the largest macro frame to send on a link with this write size.
+
+    An unknown or implausible size falls back to the BLE minimum, so a frame
+    always fits whatever the link negotiated.
+    """
+    if not isinstance(write_size, int) or isinstance(write_size, bool) or write_size < MIN_WRITE_SIZE:
+        write_size = MIN_WRITE_SIZE
+    return write_size - FRAME_MARGIN
 
 
 class LedGroup(IntEnum):
@@ -164,3 +193,26 @@ class Macro:
         for cmd in self.commands:
             data.extend(cmd.to_bytes())
         return bytes([MACROIDS.CONTROL]) + bytes(data)
+
+    def to_frames(self, max_size: int) -> list[bytes]:
+        """Encode the macro as control frames of at most ``max_size`` bytes.
+
+        Frames split only between commands, never inside one. The device runs
+        the frames of one macro in order, so a loop may span frames. An empty
+        macro is one bare control frame, like ``to_bytes``.
+        """
+        frames: list[bytes] = []
+        body = bytearray()
+        for cmd in self.commands:
+            data = cmd.to_bytes()
+            if body and 1 + len(body) + len(data) > max_size:
+                frames.append(bytes([MACROIDS.CONTROL]) + bytes(body))
+                body = bytearray()
+            body.extend(data)
+        if body or not frames:
+            frames.append(bytes([MACROIDS.CONTROL]) + bytes(body))
+        return frames
+
+
+FLUSH_MESSAGE = bytes([MACROIDS.FLUSH])
+"""Written once before a macro's frames, to clear what the device still has queued."""
