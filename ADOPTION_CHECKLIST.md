@@ -277,3 +277,10 @@ Windows 기본 cp949에서 중앙 검사의 UTF-8 파일 읽기가 실패하므�
 - User requested a squash merge and beta release after [PR #159](https://github.com/eigger/hass-magic-caster-wand/pull/159) made the wand and box flush before each macro and split it to fit the link's write size. Owner Claude Code root. Base `0ff2ea8`; prior release `2.4.0`, candidate `2.4.1-beta.1`. Only the integration version is changed, to a patch pre-release; requirements and minimum HA support are preserved.
 - This version-only change is validated by the existing PR CI, followed by exact merged-candidate CI before publishing. No hardware verification was performed; the beta exists so the change can be checked on real wands and boxes before a stable release.
 - Publish from the successful exact candidate commit as a GitHub pre-release with `--generate-notes`; do not move/reuse existing tags. The existing release workflow attaches the integration ZIP; asset completion is verified separately.
+
+
+## 2026-12-18 Release 2.4.1
+
+- User requested a squash merge and release with GitHub generated notes after [PR #162](https://github.com/eigger/hass-magic-caster-wand/pull/162) made the box drop vibration commands and non-`TIP` LED commands from its macros, fixing [issue #158](https://github.com/eigger/hass-magic-caster-wand/issues/158). Owner Claude Code root. Base `92dcfe6`; prior releases `2.4.0` (stable) and `2.4.1-beta.1` (pre-release), candidate `2.4.1`. Only the integration version is changed, from the patch pre-release to the stable patch; requirements and minimum HA support are preserved.
+- This version-only change is validated by the existing PR CI, followed by exact merged-candidate CI before publishing. No hardware verification was performed for PR #162; the macro flush and framing from `2.4.1-beta.1` were used by the issue reporter.
+- Publish from the successful exact candidate commit with GitHub `--generate-notes`; do not move/reuse existing tags. The existing release workflow attaches the integration ZIP; asset completion is verified separately.
