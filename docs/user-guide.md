@@ -232,8 +232,8 @@ In **Developer tools → Actions**, select one of these actions and target an en
 | `magic_caster_wand.set_led` | Set the RGB color of a selected LED group; `duration: 0` keeps it on. | Wand: TIP, MID_UPPER, MID_LOWER, POMMEL. Box: TIP only. |
 | `magic_caster_wand.clear_leds` | Clear the device LEDs. | Wand and box. |
 | `magic_caster_wand.vibrate` | Trigger a vibration pulse. | Wand only; one command produces about 800 ms regardless of the requested duration. |
-| `magic_caster_wand.play_spell` | Play a predefined LED/vibration spell effect such as `lumos` or `nox`. | Box has only one LED and no vibration. |
-| `magic_caster_wand.send_macro` | Send ordered LED, delay, vibration and loop commands. | Box ignores vibration; use only TIP for box LED commands. |
+| `magic_caster_wand.play_spell` | Play a predefined LED/vibration spell effect such as `lumos` or `nox`. | Box: only the `TIP` light of the effect plays; vibration and other LED groups are removed. |
+| `magic_caster_wand.send_macro` | Send ordered LED, delay, vibration and loop commands. | Box: vibration commands and LED commands on groups other than TIP are removed before sending. |
 
 Example: light the wand tip warm yellow. Replace the target with an entity registered to your wand, such as its Spell sensor:
 

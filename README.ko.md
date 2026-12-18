@@ -128,7 +128,7 @@ data:
   spell: lumos
 ```
 
-보관함은 `TIP` LED 그룹 하나만 있으며 진동 매크로 명령을 무시합니다. 자세한 설명은 [액션 안내(영어)](docs/user-guide.md#available-services)를 참고하세요.
+보관함은 `TIP` LED 그룹 하나만 있고 진동 모터가 없습니다. 보관함으로 보내는 효과와 매크로에서는 진동 명령과 다른 LED 그룹 명령을 통합이 빼고 보내므로, `play_spell`은 효과 중 `TIP` 부분만 보여 줍니다. `TIP` LED 변경이 하나도 남지 않는 매크로는 보내지 않습니다. 자세한 설명은 [액션 안내(영어)](docs/user-guide.md#available-services)를 참고하세요.
 
 ## Spell Canvas와 선택적인 서버 인식
 
