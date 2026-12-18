@@ -128,7 +128,7 @@ data:
   spell: lumos
 ```
 
-The box has only the `TIP` LED group and ignores vibration macro commands. See [the action reference](docs/user-guide.md#available-services) for the longer descriptions.
+The box has only the `TIP` LED group and no vibration motor. Before an effect or macro is sent to the box, the integration removes its vibration commands and its LED changes on other groups, so `play_spell` shows only the `TIP` part of the effect. A macro left with no `TIP` LED change is not sent. See [the action reference](docs/user-guide.md#available-services) for the longer descriptions.
 
 ## Spell Canvas and optional server recognition
 

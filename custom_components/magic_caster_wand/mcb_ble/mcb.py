@@ -13,7 +13,15 @@ from typing import Any, Callable, TypeVar
 from bleak import BleakClient, BleakError
 from blesession import guarded_write
 
-from ..common_ble.macros import FLUSH_MESSAGE, LedGroup, Macro, command_write_size, max_frame_size
+from ..common_ble.macros import (
+    FLUSH_MESSAGE,
+    BuzzCommand,
+    ChangeLedCommand,
+    LedGroup,
+    Macro,
+    command_write_size,
+    max_frame_size,
+)
 from ..common_ble.notification_dispatcher import NotificationDispatcher
 
 SERVICE_UUID = "57420001-587e-48a0-974c-54686f72c577"
@@ -127,6 +135,38 @@ MESSAGE_TO_RESPONSE_MAP: dict[int, int] = {
 }
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def box_macro(macro: Macro) -> Macro | None:
+    """Return ``macro`` with the commands the box cannot run removed.
+
+    The box has no vibration motor and only the ``TIP`` LED. A vibration command
+    keeps it from running the rest of the macro, so a wand spell effect sent as
+    is does nothing on the box. Vibration commands and LED changes on other
+    groups are dropped; other groups are not moved onto ``TIP``, because a spell
+    that lights several groups in turn would then overwrite the ``TIP`` colour.
+
+    Returns None when nothing is left to send, or when the macro changed LEDs
+    and none of those changes were for ``TIP``: what is left (a wait and a
+    clear, say) would only turn the box LED off.
+    """
+    had_led = False
+    commands = []
+    for cmd in macro.commands:
+        if isinstance(cmd, BuzzCommand):
+            continue
+        if isinstance(cmd, ChangeLedCommand):
+            had_led = True
+            if cmd.group != LedGroup.TIP:
+                continue
+        commands.append(cmd)
+
+    if len(commands) != len(macro.commands):
+        _LOGGER.debug("Dropped %d command(s) the box cannot run", len(macro.commands) - len(commands))
+    if not commands or (had_led and not any(isinstance(cmd, ChangeLedCommand) for cmd in commands)):
+        _LOGGER.debug("Nothing for the box to run in this macro; not sending it")
+        return None
+    return Macro(commands)
 
 
 class BleakCharacteristicMissing(BleakError):
@@ -449,6 +489,9 @@ class McbClient:
         A flush goes first, then the macro in frames that fit the link's write size.
         The lock keeps two macros from interleaving their frames.
         """
+        macro = box_macro(macro)
+        if macro is None:
+            return
         frames = macro.to_frames(max_frame_size(command_write_size(self.client, COMMAND_UUID)))
         async with self._macro_lock:
             await self.write_command(FLUSH_MESSAGE)

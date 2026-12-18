@@ -68,7 +68,8 @@ grip or a wand that did not move is not reported as a miss.
 
 Actions are `magic_caster_wand.vibrate`, `set_led`, `clear_leds`, `play_spell` and
 `send_macro`. Choose a target entity belonging to the intended device. The box has
-one LED group (`TIP`) and ignores vibration macro commands. A single wand vibration
+one LED group (`TIP`) and no vibration motor; vibration commands and other LED groups
+are removed from what is sent to it. A single wand vibration
 has the firmware's approximately 800 ms pulse regardless of the requested duration.
 See [the complete action reference](user-guide.md#available-services) and the
 [gesture gallery](user-guide.md#spell-gestures). Avoid overlapping macro sequences

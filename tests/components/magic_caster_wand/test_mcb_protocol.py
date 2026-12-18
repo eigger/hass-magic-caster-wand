@@ -5,8 +5,21 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from custom_components.magic_caster_wand.common_ble.macros import (
+    FLUSH_MESSAGE,
+    MACROIDS,
+    BuzzCommand,
+    ChangeLedCommand,
+    ClearLedsCommand,
+    DelayCommand,
+    LedGroup,
+    Macro,
+    command_write_size,
+    max_frame_size,
+)
 from custom_components.magic_caster_wand.mcb_ble.mcb import (
     CHARGENOTIFY,
+    COMMAND_UUID,
     LIDNOTIFY,
     LIDSTATE,
     MESSAGE_TO_RESPONSE_MAP,
@@ -14,7 +27,10 @@ from custom_components.magic_caster_wand.mcb_ble.mcb import (
     RESPONSEIDS,
     WANDNOTIFY,
     McbClient,
+    box_macro,
 )
+from custom_components.magic_caster_wand.mcw_ble.macros import get_spell_macro
+from custom_components.magic_caster_wand.mcw_ble.spells import SPELL_MAP
 
 
 @pytest.fixture
@@ -316,3 +332,76 @@ def test_lidstate_covers_every_two_bit_combination():
         LIDSTATE.LID_OFF_WAND,
         LIDSTATE.UNKNOWN,
     }
+
+
+# ── Macros sent to the box (issue #158) ──────────────────────────────────────
+
+
+def _box_macro_packets(client, macro):
+    """Send ``macro`` to the box and return the frames written after the flush."""
+    sent = _sent_packets(client)
+    asyncio.run(client.send_macro(macro))
+    return sent
+
+
+def test_box_macro_drops_vibration_and_other_led_groups():
+    macro = (
+        Macro()
+        .add_buzz(200)
+        .add_led(LedGroup.TIP, 1, 2, 3, 300)
+        .add_led(LedGroup.MID_UPPER, 4, 5, 6, 250)
+        .add_delay(200)
+        .add_clear()
+    )
+
+    filtered = box_macro(macro)
+
+    assert filtered is not None
+    assert [type(cmd) for cmd in filtered.commands] == [ChangeLedCommand, DelayCommand, ClearLedsCommand]
+    assert filtered.commands[0].group == LedGroup.TIP
+    # The caller's macro is left as it was.
+    assert len(macro.commands) == 5
+
+
+@pytest.mark.parametrize("spell", ["lumos", "nox"])
+def test_box_keeps_the_tip_light_of_a_spell(spell):
+    filtered = box_macro(get_spell_macro(spell))
+
+    assert filtered is not None
+    assert not any(isinstance(cmd, BuzzCommand) for cmd in filtered.commands)
+    assert any(isinstance(cmd, ChangeLedCommand) and cmd.group == LedGroup.TIP for cmd in filtered.commands)
+
+
+def test_every_spell_still_lights_the_box():
+    """Each spell effect lights TIP, so none of them goes silent on the box."""
+    for name in SPELL_MAP:
+        assert box_macro(get_spell_macro(name)) is not None, name
+
+
+@pytest.mark.parametrize(
+    "macro",
+    [
+        Macro().add_buzz(500),
+        # set_led on a group the box lacks: only the wait and clear would be left.
+        Macro().add_led(LedGroup.POMMEL, 1, 2, 3, 500).add_wait().add_clear(),
+    ],
+)
+def test_box_macro_with_nothing_to_run_is_not_sent(client, macro):
+    assert box_macro(macro) is None
+    assert _box_macro_packets(client, macro) == []
+
+
+def test_box_macro_without_leds_is_sent(client):
+    """A macro that only clears or waits still reaches the box."""
+    sent = _box_macro_packets(client, Macro().add_clear())
+
+    assert sent[0] == FLUSH_MESSAGE
+    assert sent[1:] == Macro().add_clear().to_frames(max_frame_size(command_write_size(client.client, COMMAND_UUID)))
+
+
+def test_box_spell_frames_carry_no_vibration(client):
+    sent = _box_macro_packets(client, get_spell_macro("lumos"))
+
+    assert sent[0] == FLUSH_MESSAGE
+    assert all(MACROIDS.HAP_BUZZ not in frame[1:] for frame in sent[1:])
+    assert any(MACROIDS.LIGHT_CONTROL_TRANSITION in frame for frame in sent[1:])

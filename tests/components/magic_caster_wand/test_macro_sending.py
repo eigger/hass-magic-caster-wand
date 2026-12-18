@@ -12,7 +12,7 @@ from custom_components.magic_caster_wand.common_ble.macros import (
     Macro,
     max_frame_size,
 )
-from custom_components.magic_caster_wand.mcb_ble.mcb import McbClient
+from custom_components.magic_caster_wand.mcb_ble.mcb import McbClient, box_macro
 from custom_components.magic_caster_wand.mcw_ble.mcw import McwClient
 
 CLIENTS = pytest.mark.parametrize("client_cls", [McwClient, McbClient], ids=["wand", "box"])
@@ -31,6 +31,11 @@ def _client(client_cls, write_size=None):
     return client, sent
 
 
+def _as_sent(client_cls, macro: Macro) -> Macro:
+    """The macro the client puts on the wire: the box drops what it cannot run."""
+    return box_macro(macro) if client_cls is McbClient else macro
+
+
 def _long_macro() -> Macro:
     macro = Macro()
     for _ in range(3):
@@ -47,7 +52,7 @@ def test_flush_is_written_before_the_macro(client_cls):
 
     asyncio.run(client.send_macro(macro))
 
-    assert sent == [FLUSH_MESSAGE, macro.to_bytes()]
+    assert sent == [FLUSH_MESSAGE, _as_sent(client_cls, macro).to_bytes()]
 
 
 @CLIENTS
@@ -60,7 +65,7 @@ def test_long_macro_is_split_to_fit_the_write_size(client_cls, write_size):
 
     assert sent[0] == FLUSH_MESSAGE
     frames = sent[1:]
-    assert frames == macro.to_frames(max_frame_size(write_size))
+    assert frames == _as_sent(client_cls, macro).to_frames(max_frame_size(write_size))
     assert all(len(frame) <= max_frame_size(write_size) for frame in frames)
     assert all(frame[0] == MACROIDS.CONTROL for frame in frames)
 
@@ -93,5 +98,7 @@ def test_concurrent_macros_do_not_interleave(client_cls):
 
     asyncio.run(scenario())
 
-    first_frames = first.to_frames(max_frame_size(None))
-    assert sent == [FLUSH_MESSAGE, *first_frames, FLUSH_MESSAGE, second.to_bytes()]
+    first_frames = _as_sent(client_cls, first).to_frames(max_frame_size(None))
+    second_bytes = _as_sent(client_cls, second).to_bytes()
+    assert len(first_frames) > 1  # the second macro had a gap to cut into
+    assert sent == [FLUSH_MESSAGE, *first_frames, FLUSH_MESSAGE, second_bytes]
