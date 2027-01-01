@@ -28,8 +28,8 @@
   "issue_tracker": "https://github.com/eigger/hass-magic-caster-wand/issues",
   "requirements": [
     "numpy",
-    "blesession>=0.10.0",
+    "blesession>=0.11.0",
     "bluetooth-sensor-state-data==1.7.5"
   ],
-  "version": "2.4.1"
+  "version": "2.4.2"
 }
